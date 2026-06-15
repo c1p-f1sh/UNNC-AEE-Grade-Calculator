@@ -11,6 +11,46 @@ var emptyTip       = document.getElementById('empty-tip');
 var resultCount    = document.getElementById('result-count');
 var resultCredits  = document.getElementById('result-credits');
 var resultAverage  = document.getElementById('result-average');
+var errorMessage   = document.getElementById('error-message');
+
+// 显示错误提示
+function showError(msg) {
+  errorMessage.textContent = msg;
+}
+
+// 清除错误提示
+function clearError() {
+  errorMessage.textContent = '';
+}
+
+// 验证输入，返回错误信息字符串；全部合法时返回空字符串
+function validate(name, credit, score) {
+  if (name.trim() === '') {
+    return '请输入课程名称';
+  }
+
+  if (credit.trim() === '') {
+    return '请输入学分';
+  }
+  if (isNaN(parseFloat(credit)) || credit.trim() === '') {
+    return '学分必须是数字';
+  }
+  if (parseFloat(credit) <= 0) {
+    return '学分必须大于 0';
+  }
+
+  if (score.trim() === '') {
+    return '请输入成绩';
+  }
+  if (isNaN(parseFloat(score)) || score.trim() === '') {
+    return '成绩必须是数字';
+  }
+  if (parseFloat(score) < 0 || parseFloat(score) > 100) {
+    return '成绩必须在 0 到 100 之间';
+  }
+
+  return '';
+}
 
 // 计算并更新结果区域
 function updateResults() {
@@ -80,10 +120,18 @@ btnAdd.addEventListener('click', function () {
   var credit = inputCredit.value;
   var score  = inputScore.value;
 
+  var error = validate(name, credit, score);
+  if (error !== '') {
+    showError(error);
+    return;
+  }
+
+  clearError();
+
   // 构造一条课程数据，id 用时间戳保证唯一
   var course = {
     id:     Date.now(),
-    name:   name,
+    name:   name.trim(),
     credit: credit,
     score:  score
   };
