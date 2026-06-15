@@ -1,0 +1,129 @@
+/* 全局基础设置 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  background-color: #f5f5f5;
+  color: #333;
+  padding: 24px 16px;
+}
+
+/* 页面内容居中，限制最大宽度 */
+header,
+section {
+  max-width: 640px;
+  margin: 0 auto 20px auto;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 20px;
+}
+
+/* 标题区域 */
+header h1 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+
+header p {
+  color: #666;
+  font-size: 14px;
+}
+
+/* 区域小标题 */
+section h2 {
+  font-size: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+
+/* 输入框标签 */
+label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+  margin-top: 12px;
+}
+
+/* 输入框 */
+input[type="text"] {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: #4a90d9;
+}
+
+/* 按钮通用样式 */
+button {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 9px 20px;
+  font-size: 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* 添加课程按钮 */
+#btn-add {
+  background-color: #4a90d9;
+  color: #fff;
+}
+
+#btn-add:hover {
+  background-color: #357abd;
+}
+
+/* 清空全部按钮 */
+#btn-clear {
+  background-color: #e55;
+  color: #fff;
+}
+
+#btn-clear:hover {
+  background-color: #c33;
+}
+
+/* 错误提示（默认不显示内容） */
+#error-message {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #c00;
+  min-height: 20px;
+}
+
+/* 课程列表 */
+#course-list {
+  list-style: none;
+  margin-top: 8px;
+}
+
+/* 空状态提示 */
+#empty-tip {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 结果区域的数据行 */
+section p {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+section p:last-child {
+  margin-bottom: 0;
+}
