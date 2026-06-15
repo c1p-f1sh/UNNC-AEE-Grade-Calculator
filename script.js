@@ -56,10 +56,16 @@ function renderList() {
     var li = document.createElement('li');
     li.textContent = course.name + '　学分：' + course.credit + '　成绩：' + course.score;
 
-    // 删除按钮（功能在阶段4实现）
     var btnDelete = document.createElement('button');
     btnDelete.textContent = '删除';
     btnDelete.setAttribute('data-id', course.id);
+
+    // 点击删除按钮，根据 id 从数组中移除该课程
+    btnDelete.addEventListener('click', function () {
+      var id = parseInt(this.getAttribute('data-id'));
+      courses = courses.filter(function (c) { return c.id !== id; });
+      renderList();
+    });
 
     li.appendChild(btnDelete);
     courseList.appendChild(li);
@@ -89,6 +95,12 @@ btnAdd.addEventListener('click', function () {
   inputName.value   = '';
   inputCredit.value = '';
   inputScore.value  = '';
+});
+
+// 点击"清空全部"按钮
+document.getElementById('btn-clear').addEventListener('click', function () {
+  courses = [];
+  renderList();
 });
 
 // 页面初始渲染
