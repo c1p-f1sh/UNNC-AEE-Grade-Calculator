@@ -118,6 +118,27 @@ button {
   color: #999;
 }
 
+/* 每条课程列表项 */
+#course-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 15px;
+}
+
+/* 列表中的删除按钮 */
+#course-list li button {
+  margin-top: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  background-color: #e55;
+  color: #fff;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
 /* 结果区域的数据行 */
 section p {
   font-size: 15px;
