@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>课程成绩加权平均分计算器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 页面标题区域 -->
+  <header>
+    <h1>课程成绩加权平均分计算器</h1>
+    <p>输入多门课程的名称、学分和成绩，自动计算加权平均分。</p>
+  </header>
+
+  <!-- 课程输入区域 -->
+  <section>
+    <h2>添加课程</h2>
+
+    <label for="input-name">课程名称</label>
+    <input id="input-name" type="text" placeholder="例如：高等数学" />
+
+    <label for="input-credit">学分</label>
+    <input id="input-credit" type="text" placeholder="例如：4" />
+
+    <label for="input-score">成绩</label>
+    <input id="input-score" type="text" placeholder="例如：85" />
+
+    <button id="btn-add">添加课程</button>
+
+    <!-- 错误提示占位，暂时为空 -->
+    <p id="error-message"></p>
+  </section>
+
+  <!-- 课程列表区域 -->
+  <section>
+    <h2>课程列表</h2>
+    <p id="empty-tip">暂无课程，请在上方添加。</p>
+    <ul id="course-list"></ul>
+  </section>
+
+  <!-- 结果区域 -->
+  <section>
+    <h2>计算结果</h2>
+    <p>课程数量：<span id="result-count">0</span></p>
+    <p>总学分：<span id="result-credits">0</span></p>
+    <p>加权平均分：<span id="result-average">请添加课程</span></p>
+  </section>
+
+  <!-- 操作区域 -->
+  <section>
+    <button id="btn-clear">清空全部</button>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
