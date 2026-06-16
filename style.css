@@ -128,15 +128,41 @@ button {
   font-size: 15px;
 }
 
-/* 列表中的删除按钮 */
+/* 列表中每条课程右侧的按钮组 */
+.btn-group {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* 列表按钮通用 */
 #course-list li button {
   margin-top: 0;
   padding: 4px 12px;
   font-size: 13px;
-  background-color: #e55;
   color: #fff;
   border-radius: 4px;
-  flex-shrink: 0;
+}
+
+/* 列表中的编辑按钮 */
+#course-list li .btn-edit {
+  background-color: #4a90d9;
+}
+
+/* 列表中的删除按钮 */
+#course-list li .btn-delete {
+  background-color: #e55;
+}
+
+/* 取消编辑按钮 */
+#btn-cancel {
+  background-color: #999;
+  color: #fff;
+  margin-left: 10px;
+}
+
+#btn-cancel:hover {
+  background-color: #777;
 }
 
 /* 结果区域的数据行 */

@@ -25,12 +25,48 @@ var inputName      = document.getElementById('input-name');
 var inputCredit    = document.getElementById('input-credit');
 var inputScore     = document.getElementById('input-score');
 var btnAdd         = document.getElementById('btn-add');
+var btnCancel      = document.getElementById('btn-cancel');
 var courseList     = document.getElementById('course-list');
 var emptyTip       = document.getElementById('empty-tip');
 var resultCount    = document.getElementById('result-count');
 var resultCredits  = document.getElementById('result-credits');
 var resultAverage  = document.getElementById('result-average');
 var errorMessage   = document.getElementById('error-message');
+
+// 当前正在编辑的课程 id；null 表示处于添加模式
+var editingId = null;
+
+// 进入编辑模式：将指定课程的数据回填到输入框
+function startEdit(id) {
+  var course = null;
+  for (var i = 0; i < courses.length; i++) {
+    if (courses[i].id === id) {
+      course = courses[i];
+      break;
+    }
+  }
+  if (!course) return;
+
+  editingId = id;
+  inputName.value   = course.name;
+  inputCredit.value = course.credit;
+  inputScore.value  = course.score;
+  btnAdd.textContent = '保存修改';
+  btnCancel.style.display = 'inline-block';
+  clearError();
+  inputName.focus();
+}
+
+// 取消编辑：清空输入框，恢复添加模式
+function cancelEdit() {
+  editingId = null;
+  inputName.value   = '';
+  inputCredit.value = '';
+  inputScore.value  = '';
+  btnAdd.textContent = '添加课程';
+  btnCancel.style.display = 'none';
+  clearError();
+}
 
 // 显示错误提示
 function showError(msg) {
@@ -115,11 +151,21 @@ function renderList() {
     var li = document.createElement('li');
     li.textContent = course.name + '　学分：' + course.credit + '　成绩：' + course.score;
 
+    var btnGroup = document.createElement('span');
+    btnGroup.className = 'btn-group';
+
+    var btnEdit = document.createElement('button');
+    btnEdit.textContent = '编辑';
+    btnEdit.className = 'btn-edit';
+    btnEdit.setAttribute('data-id', course.id);
+    btnEdit.addEventListener('click', function () {
+      startEdit(parseInt(this.getAttribute('data-id')));
+    });
+
     var btnDelete = document.createElement('button');
     btnDelete.textContent = '删除';
+    btnDelete.className = 'btn-delete';
     btnDelete.setAttribute('data-id', course.id);
-
-    // 点击删除按钮，根据 id 从数组中移除该课程
     btnDelete.addEventListener('click', function () {
       var id = parseInt(this.getAttribute('data-id'));
       courses = courses.filter(function (c) { return c.id !== id; });
@@ -127,7 +173,9 @@ function renderList() {
       renderList();
     });
 
-    li.appendChild(btnDelete);
+    btnGroup.appendChild(btnEdit);
+    btnGroup.appendChild(btnDelete);
+    li.appendChild(btnGroup);
     courseList.appendChild(li);
   }
 
@@ -148,15 +196,30 @@ btnAdd.addEventListener('click', function () {
 
   clearError();
 
-  // 构造一条课程数据，id 用时间戳保证唯一
-  var course = {
-    id:     Date.now(),
-    name:   name.trim(),
-    credit: credit,
-    score:  score
-  };
+  if (editingId !== null) {
+    // 保存对已有课程的修改
+    for (var i = 0; i < courses.length; i++) {
+      if (courses[i].id === editingId) {
+        courses[i].name   = name.trim();
+        courses[i].credit = credit;
+        courses[i].score  = score;
+        break;
+      }
+    }
+    editingId = null;
+    btnAdd.textContent = '添加课程';
+    btnCancel.style.display = 'none';
+  } else {
+    // 构造一条新课程数据，id 用时间戳保证唯一
+    var course = {
+      id:     Date.now(),
+      name:   name.trim(),
+      credit: credit,
+      score:  score
+    };
+    courses.push(course);
+  }
 
-  courses.push(course);
   saveToStorage();
   renderList();
 
@@ -164,6 +227,11 @@ btnAdd.addEventListener('click', function () {
   inputName.value   = '';
   inputCredit.value = '';
   inputScore.value  = '';
+});
+
+// 点击"取消编辑"按钮
+btnCancel.addEventListener('click', function () {
+  cancelEdit();
 });
 
 // 点击"清空全部"按钮
