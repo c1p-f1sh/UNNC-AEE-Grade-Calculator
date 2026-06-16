@@ -14,6 +14,26 @@
     <p>输入多门课程的名称、学分和成绩，自动计算加权平均分。</p>
   </header>
 
+  <!-- AEE 年级课程模板区域 -->
+  <section>
+    <h2>从年级模板选择</h2>
+
+    <label for="select-year">年级</label>
+    <select id="select-year">
+      <option value="">-- 选择年级 --</option>
+      <option value="year2">Year 2</option>
+      <option value="year3">Year 3</option>
+      <option value="year4">Year 4</option>
+    </select>
+
+    <label for="select-module" id="label-module" style="display:none">课程</label>
+    <select id="select-module" style="display:none">
+      <option value="">-- 选择课程 --</option>
+    </select>
+
+    <p id="module-semester" style="display:none"></p>
+  </section>
+
   <!-- 课程输入区域 -->
   <section>
     <h2>添加课程</h2>
@@ -58,6 +78,7 @@
     <p id="import-message"></p>
   </section>
 
+  <script src="data/courses.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

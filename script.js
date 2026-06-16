@@ -26,6 +26,10 @@ var inputCredit    = document.getElementById('input-credit');
 var inputScore     = document.getElementById('input-score');
 var btnAdd         = document.getElementById('btn-add');
 var btnCancel      = document.getElementById('btn-cancel');
+var selectYear     = document.getElementById('select-year');
+var selectModule   = document.getElementById('select-module');
+var labelModule    = document.getElementById('label-module');
+var moduleSemester = document.getElementById('module-semester');
 var btnExport      = document.getElementById('btn-export');
 var btnImportTrigger = document.getElementById('btn-import-trigger');
 var inputImport    = document.getElementById('input-import');
@@ -39,6 +43,51 @@ var errorMessage   = document.getElementById('error-message');
 
 // 当前正在编辑的课程 id；null 表示处于添加模式
 var editingId = null;
+
+// 年级下拉变化：填充课程列表，清空已自动填入的字段
+selectYear.addEventListener('change', function () {
+  var yearKey = this.value;
+
+  selectModule.innerHTML = '<option value="">-- 选择课程 --</option>';
+  selectModule.style.display = 'none';
+  labelModule.style.display = 'none';
+  moduleSemester.style.display = 'none';
+  moduleSemester.textContent = '';
+  inputName.value = '';
+  inputCredit.value = '';
+
+  if (!yearKey || !window.AEE_COURSES[yearKey]) return;
+
+  var modules = window.AEE_COURSES[yearKey].modules;
+  for (var i = 0; i < modules.length; i++) {
+    var opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = modules[i].code + '  ' + modules[i].title;
+    selectModule.appendChild(opt);
+  }
+
+  labelModule.style.display = 'block';
+  selectModule.style.display = 'block';
+});
+
+// 课程下拉变化：自动填入名称和学分，显示学期，聚焦成绩框
+selectModule.addEventListener('change', function () {
+  var yearKey = selectYear.value;
+  var idx = this.value;
+
+  if (!yearKey || idx === '') {
+    moduleSemester.style.display = 'none';
+    moduleSemester.textContent = '';
+    return;
+  }
+
+  var module = window.AEE_COURSES[yearKey].modules[parseInt(idx)];
+  inputName.value   = module.title;
+  inputCredit.value = String(module.credits);
+  moduleSemester.textContent = '授课学期：' + module.taught;
+  moduleSemester.style.display = 'block';
+  inputScore.focus();
+});
 
 // 显示导入操作的结果提示
 function showImportMessage(msg, isSuccess) {
@@ -303,6 +352,11 @@ btnAdd.addEventListener('click', function () {
   inputName.value   = '';
   inputCredit.value = '';
   inputScore.value  = '';
+
+  // 重置课程下拉（年级保持，可继续选下一门课）
+  selectModule.value = '';
+  moduleSemester.style.display = 'none';
+  moduleSemester.textContent = '';
 });
 
 // 点击"取消编辑"按钮

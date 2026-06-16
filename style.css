@@ -67,6 +67,31 @@ input[type="text"]:focus {
   border-color: #4a90d9;
 }
 
+/* 年级和课程下拉菜单 */
+select {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #fff;
+  cursor: pointer;
+}
+
+select:focus {
+  outline: none;
+  border-color: #4a90d9;
+}
+
+/* 授课学期信息 */
+#module-semester {
+  font-size: 14px;
+  color: #666;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
 /* 按钮通用样式 */
 button {
   display: inline-block;
