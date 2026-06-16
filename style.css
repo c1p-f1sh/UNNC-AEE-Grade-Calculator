@@ -190,6 +190,28 @@ button {
   background-color: #777;
 }
 
+/* 目标计算区域的提示文字 */
+#target-no-year {
+  color: #999;
+  font-size: 14px;
+}
+
+/* 目标计算结果 */
+#target-result {
+  margin-top: 10px;
+  font-size: 14px;
+  min-height: 20px;
+  font-weight: bold;
+}
+
+#target-result.success {
+  color: #2a7a2a;
+}
+
+#target-result.error {
+  color: #c00;
+}
+
 /* 导出课程按钮 */
 #btn-export {
   background-color: #4a90d9;

@@ -30,7 +30,14 @@ var selectYear     = document.getElementById('select-year');
 var selectModule   = document.getElementById('select-module');
 var labelModule    = document.getElementById('label-module');
 var moduleSemester = document.getElementById('module-semester');
-var btnExport      = document.getElementById('btn-export');
+var targetNoYear          = document.getElementById('target-no-year');
+var targetContent         = document.getElementById('target-content');
+var targetTotalCredits    = document.getElementById('target-total-credits');
+var targetDoneCredits     = document.getElementById('target-done-credits');
+var targetRemainingCredits = document.getElementById('target-remaining-credits');
+var inputTarget           = document.getElementById('input-target');
+var targetResult          = document.getElementById('target-result');
+var btnExport             = document.getElementById('btn-export');
 var btnImportTrigger = document.getElementById('btn-import-trigger');
 var inputImport    = document.getElementById('input-import');
 var importMessage  = document.getElementById('import-message');
@@ -56,7 +63,10 @@ selectYear.addEventListener('change', function () {
   inputName.value = '';
   inputCredit.value = '';
 
-  if (!yearKey || !window.AEE_COURSES[yearKey]) return;
+  if (!yearKey || !window.AEE_COURSES[yearKey]) {
+    updateTargetSection();
+    return;
+  }
 
   var modules = window.AEE_COURSES[yearKey].modules;
   for (var i = 0; i < modules.length; i++) {
@@ -68,6 +78,7 @@ selectYear.addEventListener('change', function () {
 
   labelModule.style.display = 'block';
   selectModule.style.display = 'block';
+  updateTargetSection();
 });
 
 // 课程下拉变化：自动填入名称和学分，显示学期，聚焦成绩框
@@ -88,6 +99,76 @@ selectModule.addEventListener('change', function () {
   moduleSemester.style.display = 'block';
   inputScore.focus();
 });
+
+// 更新目标成绩计算区域
+function updateTargetSection() {
+  var yearKey = selectYear.value;
+
+  if (!yearKey || !window.AEE_COURSES[yearKey]) {
+    targetNoYear.style.display = 'block';
+    targetContent.style.display = 'none';
+    return;
+  }
+
+  targetNoYear.style.display = 'none';
+  targetContent.style.display = 'block';
+
+  var totalCredits = window.AEE_COURSES[yearKey].compulsoryCredits;
+
+  var doneCredits  = 0;
+  var weightedSum  = 0;
+  for (var i = 0; i < courses.length; i++) {
+    var credit = parseFloat(courses[i].credit);
+    var score  = parseFloat(courses[i].score);
+    doneCredits += credit;
+    weightedSum += credit * score;
+  }
+
+  var remainingCredits = totalCredits - doneCredits;
+
+  targetTotalCredits.textContent     = totalCredits;
+  targetDoneCredits.textContent      = doneCredits;
+  targetRemainingCredits.textContent = remainingCredits;
+
+  var targetStr = inputTarget.value.trim();
+  if (targetStr === '') {
+    targetResult.textContent = '';
+    targetResult.className = '';
+    return;
+  }
+
+  var targetAvg = parseFloat(targetStr);
+  if (isNaN(targetAvg) || targetAvg < 0 || targetAvg > 100) {
+    targetResult.textContent = '目标平均分必须在 0 到 100 之间';
+    targetResult.className = 'error';
+    return;
+  }
+
+  if (remainingCredits <= 0) {
+    var currentAvg = doneCredits > 0 ? weightedSum / doneCredits : 0;
+    if (currentAvg >= targetAvg) {
+      targetResult.textContent = '已完成全部必修学分，当前平均分 ' + currentAvg.toFixed(2) + ' 已达到目标';
+      targetResult.className = 'success';
+    } else {
+      targetResult.textContent = '已完成全部必修学分，当前平均分 ' + currentAvg.toFixed(2) + ' 未达到目标';
+      targetResult.className = 'error';
+    }
+    return;
+  }
+
+  var requiredAvg = (targetAvg * totalCredits - weightedSum) / remainingCredits;
+
+  if (requiredAvg < 0) {
+    targetResult.textContent = '剩余课程所需平均分：0（目标已提前达到）';
+    targetResult.className = 'success';
+  } else if (requiredAvg > 100) {
+    targetResult.textContent = '目标无法实现，所需剩余平均分为 ' + requiredAvg.toFixed(2) + ' 分（超过 100）';
+    targetResult.className = 'error';
+  } else {
+    targetResult.textContent = '剩余课程所需平均分：' + requiredAvg.toFixed(2);
+    targetResult.className = 'success';
+  }
+}
 
 // 显示导入操作的结果提示
 function showImportMessage(msg, isSuccess) {
@@ -264,6 +345,7 @@ function renderList() {
   if (courses.length === 0) {
     emptyTip.style.display = 'block';
     updateResults();
+    updateTargetSection();
     return;
   }
 
@@ -305,6 +387,7 @@ function renderList() {
   }
 
   updateResults();
+  updateTargetSection();
 }
 
 // 点击"添加课程"按钮
@@ -362,6 +445,11 @@ btnAdd.addEventListener('click', function () {
 // 点击"取消编辑"按钮
 btnCancel.addEventListener('click', function () {
   cancelEdit();
+});
+
+// 目标平均分输入时实时重新计算
+inputTarget.addEventListener('input', function () {
+  updateTargetSection();
 });
 
 // 点击"导出课程"按钮

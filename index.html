@@ -69,6 +69,22 @@
     <p>加权平均分：<span id="result-average">请添加课程</span></p>
   </section>
 
+  <!-- 目标成绩计算区域 -->
+  <section>
+    <h2>目标成绩计算</h2>
+    <p id="target-no-year">请先在上方选择年级。</p>
+    <div id="target-content" style="display:none">
+      <p>年级必修总学分：<span id="target-total-credits"></span></p>
+      <p>已完成学分：<span id="target-done-credits"></span></p>
+      <p>剩余学分：<span id="target-remaining-credits"></span></p>
+
+      <label for="input-target">目标全年平均分</label>
+      <input id="input-target" type="text" placeholder="例如：70" />
+
+      <p id="target-result"></p>
+    </div>
+  </section>
+
   <!-- 操作区域 -->
   <section>
     <button id="btn-export">导出课程</button>
