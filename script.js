@@ -1,5 +1,24 @@
-// 课程列表，保存在内存中，刷新页面后清空
+// 课程列表，运行时保存在内存中，同时持久化到 localStorage
 var courses = [];
+
+var STORAGE_KEY = 'grade_calculator_courses';
+
+// 将课程列表写入 localStorage
+function saveToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(courses));
+}
+
+// 从 localStorage 读取课程列表；读取失败时保持空数组
+function loadFromStorage() {
+  try {
+    var data = localStorage.getItem(STORAGE_KEY);
+    if (data) {
+      courses = JSON.parse(data);
+    }
+  } catch (e) {
+    courses = [];
+  }
+}
 
 // 获取页面上需要操作的元素
 var inputName      = document.getElementById('input-name');
@@ -104,6 +123,7 @@ function renderList() {
     btnDelete.addEventListener('click', function () {
       var id = parseInt(this.getAttribute('data-id'));
       courses = courses.filter(function (c) { return c.id !== id; });
+      saveToStorage();
       renderList();
     });
 
@@ -137,6 +157,7 @@ btnAdd.addEventListener('click', function () {
   };
 
   courses.push(course);
+  saveToStorage();
   renderList();
 
   // 清空输入框
@@ -148,8 +169,10 @@ btnAdd.addEventListener('click', function () {
 // 点击"清空全部"按钮
 document.getElementById('btn-clear').addEventListener('click', function () {
   courses = [];
+  saveToStorage();
   renderList();
 });
 
-// 页面初始渲染
+// 页面初始渲染：先从 localStorage 恢复数据，再渲染
+loadFromStorage();
 renderList();
