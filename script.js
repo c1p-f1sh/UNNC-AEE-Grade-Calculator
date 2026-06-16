@@ -133,11 +133,21 @@ function onYearChange(yearKey) {
 }
 
 // 分段年级按钮：点击选中，再次点击取消选中
+// 有课程时切换年级需二次确认，确认后清空当前课程
 var yearBtns = document.querySelectorAll('.seg-btn');
 for (var bi = 0; bi < yearBtns.length; bi++) {
   yearBtns[bi].addEventListener('click', function () {
     var clicked = this.getAttribute('data-year');
-    onYearChange(selectedYear === clicked ? '' : clicked);
+    var newYear = selectedYear === clicked ? '' : clicked;
+
+    if (newYear !== selectedYear && newYear !== '' && courses.length > 0) {
+      var ok = confirm('切换年级将清空当前所有课程，是否继续？');
+      if (!ok) return;
+      courses = [];
+      saveToStorage();
+    }
+
+    onYearChange(newYear);
   });
 }
 
@@ -243,6 +253,9 @@ function exportCourses() {
     if (c.templateCode) {
       item.templateCode = c.templateCode;
     }
+    if (c.year) {
+      item.year = c.year;
+    }
     return item;
   });
   var blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -273,6 +286,16 @@ function validateImportData(data) {
       return '第 ' + (i + 1) + ' 条数据的成绩无效';
     }
   }
+  // 检查模板课程不能混合多个年级
+  var seenYears = {};
+  for (var j = 0; j < data.length; j++) {
+    if (typeof data[j].year === 'string' && data[j].year) {
+      seenYears[data[j].year] = true;
+    }
+  }
+  if (Object.keys(seenYears).length > 1) {
+    return '导入数据包含多个年级的模板课程，不支持混合导入';
+  }
   return '';
 }
 
@@ -298,8 +321,22 @@ function importCourses(file) {
         if (typeof item.templateCode === 'string' && item.templateCode) {
           course.templateCode = item.templateCode;
         }
+        if (typeof item.year === 'string' && item.year) {
+          course.year = item.year;
+        }
         return course;
       });
+      // 从导入数据中检测年级，同步年级按钮状态
+      var importedYear = '';
+      for (var k = 0; k < courses.length; k++) {
+        if (courses[k].year) { importedYear = courses[k].year; break; }
+      }
+      selectedYear = importedYear;
+      var importSegBtns = document.querySelectorAll('.seg-btn');
+      for (var ks = 0; ks < importSegBtns.length; ks++) {
+        importSegBtns[ks].classList.toggle('seg-btn--active',
+          importSegBtns[ks].getAttribute('data-year') === importedYear);
+      }
       saveToStorage();
       renderList();
       showImportMessage('成功导入 ' + courses.length + ' 门课程', true);
@@ -546,10 +583,11 @@ btnAdd.addEventListener('click', function () {
       credit: credit,
       score:  score
     };
-    // 若来自年级模板，记录课程代码用于防止重复添加
+    // 若来自年级模板，记录课程代码和所属年级
     var selectedModuleIdx = selectModule.value;
     if (selectedYear && selectedModuleIdx !== '' && window.AEE_COURSES[selectedYear]) {
       course.templateCode = window.AEE_COURSES[selectedYear].modules[parseInt(selectedModuleIdx)].code;
+      course.year = selectedYear;
     }
     courses.push(course);
   }
