@@ -165,6 +165,43 @@ button {
   background-color: #777;
 }
 
+/* 导出课程按钮 */
+#btn-export {
+  background-color: #4a90d9;
+  color: #fff;
+  margin-right: 8px;
+}
+
+#btn-export:hover {
+  background-color: #357abd;
+}
+
+/* 导入课程按钮 */
+#btn-import-trigger {
+  background-color: #666;
+  color: #fff;
+  margin-right: 8px;
+}
+
+#btn-import-trigger:hover {
+  background-color: #444;
+}
+
+/* 导入操作的结果提示 */
+#import-message {
+  margin-top: 10px;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+#import-message.success {
+  color: #2a7a2a;
+}
+
+#import-message.error {
+  color: #c00;
+}
+
 /* 结果区域的数据行 */
 section p {
   font-size: 15px;

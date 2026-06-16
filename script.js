@@ -26,6 +26,10 @@ var inputCredit    = document.getElementById('input-credit');
 var inputScore     = document.getElementById('input-score');
 var btnAdd         = document.getElementById('btn-add');
 var btnCancel      = document.getElementById('btn-cancel');
+var btnExport      = document.getElementById('btn-export');
+var btnImportTrigger = document.getElementById('btn-import-trigger');
+var inputImport    = document.getElementById('input-import');
+var importMessage  = document.getElementById('import-message');
 var courseList     = document.getElementById('course-list');
 var emptyTip       = document.getElementById('empty-tip');
 var resultCount    = document.getElementById('result-count');
@@ -35,6 +39,78 @@ var errorMessage   = document.getElementById('error-message');
 
 // 当前正在编辑的课程 id；null 表示处于添加模式
 var editingId = null;
+
+// 显示导入操作的结果提示
+function showImportMessage(msg, isSuccess) {
+  importMessage.textContent = msg;
+  importMessage.className = isSuccess ? 'success' : 'error';
+}
+
+// 将课程列表导出为 JSON 文件（不含内部 id 字段）
+function exportCourses() {
+  var exportData = courses.map(function (c) {
+    return { name: c.name, credit: parseFloat(c.credit), score: parseFloat(c.score) };
+  });
+  var blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'courses.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// 验证导入数据；返回错误信息，全部合法时返回空字符串
+function validateImportData(data) {
+  if (!Array.isArray(data)) {
+    return '文件格式错误：内容必须是课程数组';
+  }
+  for (var i = 0; i < data.length; i++) {
+    var item = data[i];
+    if (typeof item.name !== 'string' || item.name.trim() === '') {
+      return '第 ' + (i + 1) + ' 条数据的课程名称无效';
+    }
+    var credit = parseFloat(item.credit);
+    if (isNaN(credit) || credit <= 0) {
+      return '第 ' + (i + 1) + ' 条数据的学分无效';
+    }
+    var score = parseFloat(item.score);
+    if (isNaN(score) || score < 0 || score > 100) {
+      return '第 ' + (i + 1) + ' 条数据的成绩无效';
+    }
+  }
+  return '';
+}
+
+// 从文件读取并导入课程数据
+function importCourses(file) {
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      var error = validateImportData(data);
+      if (error !== '') {
+        showImportMessage(error, false);
+        return;
+      }
+      cancelEdit();
+      courses = data.map(function (item, index) {
+        return {
+          id:     Date.now() + index,
+          name:   item.name.trim(),
+          credit: String(item.credit),
+          score:  String(item.score)
+        };
+      });
+      saveToStorage();
+      renderList();
+      showImportMessage('成功导入 ' + courses.length + ' 门课程', true);
+    } catch (e) {
+      showImportMessage('文件解析失败，请确认文件为有效 JSON', false);
+    }
+  };
+  reader.readAsText(file);
+}
 
 // 进入编辑模式：将指定课程的数据回填到输入框
 function startEdit(id) {
@@ -232,6 +308,24 @@ btnAdd.addEventListener('click', function () {
 // 点击"取消编辑"按钮
 btnCancel.addEventListener('click', function () {
   cancelEdit();
+});
+
+// 点击"导出课程"按钮
+btnExport.addEventListener('click', function () {
+  exportCourses();
+});
+
+// 点击"导入课程"按钮，触发文件选择框
+btnImportTrigger.addEventListener('click', function () {
+  inputImport.value = '';
+  inputImport.click();
+});
+
+// 选择文件后执行导入
+inputImport.addEventListener('change', function () {
+  if (this.files.length > 0) {
+    importCourses(this.files[0]);
+  }
 });
 
 // 点击"清空全部"按钮
