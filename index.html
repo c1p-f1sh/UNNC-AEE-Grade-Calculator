@@ -8,23 +8,37 @@
 </head>
 <body>
 
-  <!-- 页面标题区域 -->
+  <!-- Hero 区域 -->
   <header>
     <h1>课程成绩加权平均分计算器</h1>
-    <p>输入多门课程的名称、学分和成绩，自动计算加权平均分。</p>
+    <p>输入多门课程的名称、学分和成绩，自动计算加权平均分</p>
   </header>
+
+  <!-- Stats Bar：课程数量、总学分、加权平均分 -->
+  <section id="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">课程数量</span>
+      <span class="stat-value" id="result-count">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">总学分</span>
+      <span class="stat-value" id="result-credits">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">加权平均分</span>
+      <span class="stat-value stat-value--gpa" id="result-average">请添加课程</span>
+    </div>
+  </section>
 
   <!-- AEE 年级课程模板区域 -->
   <section>
     <h2>从年级模板选择</h2>
 
-    <label for="select-year">年级</label>
-    <select id="select-year">
-      <option value="">-- 选择年级 --</option>
-      <option value="year2">Year 2</option>
-      <option value="year3">Year 3</option>
-      <option value="year4">Year 4</option>
-    </select>
+    <div class="segmented-control" id="year-control">
+      <button class="seg-btn" data-year="year2" type="button">Year 2</button>
+      <button class="seg-btn" data-year="year3" type="button">Year 3</button>
+      <button class="seg-btn" data-year="year4" type="button">Year 4</button>
+    </div>
 
     <label for="select-module" id="label-module" style="display:none">课程</label>
     <select id="select-module" style="display:none">
@@ -47,10 +61,11 @@
     <label for="input-score">成绩</label>
     <input id="input-score" type="text" placeholder="例如：85" />
 
-    <button id="btn-add">添加课程</button>
-    <button id="btn-cancel" style="display:none">取消编辑</button>
+    <div class="btn-row">
+      <button id="btn-add">添加课程</button>
+      <button id="btn-cancel" style="display:none">取消编辑</button>
+    </div>
 
-    <!-- 错误提示占位，暂时为空 -->
     <p id="error-message"></p>
   </section>
 
@@ -61,22 +76,25 @@
     <ul id="course-list"></ul>
   </section>
 
-  <!-- 结果区域 -->
-  <section>
-    <h2>计算结果</h2>
-    <p>课程数量：<span id="result-count">0</span></p>
-    <p>总学分：<span id="result-credits">0</span></p>
-    <p>加权平均分：<span id="result-average">请添加课程</span></p>
-  </section>
-
   <!-- 目标成绩计算区域 -->
   <section>
     <h2>目标成绩计算</h2>
     <p id="target-no-year">请先在上方选择年级。</p>
     <div id="target-content" style="display:none">
-      <p>年级必修总学分：<span id="target-total-credits"></span></p>
-      <p>已完成学分：<span id="target-done-credits"></span></p>
-      <p>剩余学分：<span id="target-remaining-credits"></span></p>
+      <div class="credit-stats">
+        <div class="credit-stat">
+          <span class="credit-label">必修总学分</span>
+          <span class="credit-value" id="target-total-credits">—</span>
+        </div>
+        <div class="credit-stat">
+          <span class="credit-label">已完成</span>
+          <span class="credit-value" id="target-done-credits">—</span>
+        </div>
+        <div class="credit-stat">
+          <span class="credit-label">剩余</span>
+          <span class="credit-value" id="target-remaining-credits">—</span>
+        </div>
+      </div>
 
       <label for="input-target">目标全年平均分</label>
       <input id="input-target" type="text" placeholder="例如：70" />
@@ -86,10 +104,12 @@
   </section>
 
   <!-- 操作区域 -->
-  <section>
-    <button id="btn-export">导出课程</button>
-    <button id="btn-import-trigger">导入课程</button>
-    <input type="file" id="input-import" accept=".json" style="display:none" />
+  <section id="section-actions">
+    <div class="action-group">
+      <button id="btn-export">导出课程</button>
+      <button id="btn-import-trigger">导入课程</button>
+      <input type="file" id="input-import" accept=".json" style="display:none" />
+    </div>
     <button id="btn-clear">清空全部</button>
     <p id="import-message"></p>
   </section>

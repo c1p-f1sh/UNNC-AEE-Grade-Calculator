@@ -1,260 +1,646 @@
-/* 全局基础设置 */
-* {
+/* ===== 设计变量 ===== */
+:root {
+  --color-bg:             #f5f5f7;
+  --color-card:           #ffffff;
+  --color-text-primary:   #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-border:         #d2d2d7;
+  --color-accent:         #0071e3;
+  --color-accent-hover:   #0077ed;
+  --color-danger:         #d70015;
+  --color-danger-hover:   #bf0013;
+  --color-success-text:   #1a7f1a;
+
+  --radius-card:  12px;
+  --radius-input:  8px;
+  --radius-btn:    8px;
+
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --font-system:
+    -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+
+  --card-padding: 24px;
+  --card-gap:     12px;
+}
+
+/* ===== 全局重置 ===== */
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+/* ===== Body ===== */
 body {
-  font-family: sans-serif;
+  font-family: var(--font-system);
   font-size: 16px;
-  line-height: 1.6;
-  background-color: #f5f5f5;
-  color: #333;
-  padding: 24px 16px;
+  line-height: 1.5;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  padding: 0 16px 56px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* 页面内容居中，限制最大宽度 */
-header,
-section {
+/* ===== Hero ===== */
+header {
   max-width: 640px;
-  margin: 0 auto 20px auto;
-  background-color: #fff;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 20px;
+  margin: 0 auto;
+  padding: 48px 8px 28px;
+  text-align: center;
 }
 
-/* 标题区域 */
 header h1 {
-  font-size: 20px;
-  margin-bottom: 6px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+  margin-bottom: 8px;
 }
 
 header p {
-  color: #666;
-  font-size: 14px;
+  font-size: 15px;
+  color: var(--color-text-secondary);
 }
 
-/* 区域小标题 */
+/* ===== 卡片通用样式 ===== */
+section {
+  max-width: 640px;
+  margin: 0 auto var(--card-gap);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow-card);
+}
+
+/* ===== 区域小标题 ===== */
 section h2 {
-  font-size: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
   margin-bottom: 14px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 8px;
 }
 
-/* 输入框标签 */
+/* ===== Stats Bar ===== */
+#stats-bar {
+  display: flex;
+  padding: 0;
+}
+
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 8px;
+  text-align: center;
+}
+
+.stat-item + .stat-item {
+  border-left: 1px solid var(--color-border);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.stat-value--gpa {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* ===== 输入标签 ===== */
 label {
   display: block;
-  font-size: 14px;
-  margin-bottom: 4px;
-  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-top: 14px;
+  margin-bottom: 5px;
 }
 
-/* 输入框 */
+/* ===== 文本输入框 ===== */
 input[type="text"] {
   display: block;
   width: 100%;
-  padding: 8px 10px;
+  padding: 10px 12px;
   font-size: 15px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  font-family: var(--font-system);
+  color: var(--color-text-primary);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 input[type="text"]:focus {
   outline: none;
-  border-color: #4a90d9;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
 }
 
-/* 年级和课程下拉菜单 */
+/* ===== 下拉菜单 ===== */
 select {
   display: block;
   width: 100%;
-  padding: 8px 10px;
+  padding: 10px 32px 10px 12px;
   font-size: 15px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  background-color: #fff;
+  font-family: var(--font-system);
+  color: var(--color-text-primary);
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
   cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236e6e73' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
 }
 
 select:focus {
   outline: none;
-  border-color: #4a90d9;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
 }
 
-/* 授课学期信息 */
+select:disabled {
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ===== 授课学期提示 ===== */
 #module-semester {
-  font-size: 14px;
-  color: #666;
-  margin-top: 6px;
-  margin-bottom: 0;
-}
-
-/* 按钮通用样式 */
-button {
-  display: inline-block;
-  margin-top: 16px;
-  padding: 9px 20px;
-  font-size: 15px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-/* 添加课程按钮 */
-#btn-add {
-  background-color: #4a90d9;
-  color: #fff;
-}
-
-#btn-add:hover {
-  background-color: #357abd;
-}
-
-/* 清空全部按钮 */
-#btn-clear {
-  background-color: #e55;
-  color: #fff;
-}
-
-#btn-clear:hover {
-  background-color: #c33;
-}
-
-/* 错误提示（默认不显示内容） */
-#error-message {
-  margin-top: 10px;
-  font-size: 14px;
-  color: #c00;
-  min-height: 20px;
-}
-
-/* 课程列表 */
-#course-list {
-  list-style: none;
+  font-size: 13px;
+  color: var(--color-text-secondary);
   margin-top: 8px;
 }
 
-/* 空状态提示 */
-#empty-tip {
+/* ===== 按钮基础样式 ===== */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 18px;
   font-size: 14px;
-  color: #999;
+  font-family: var(--font-system);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.08s;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-/* 每条课程列表项 */
+button:active {
+  transform: scale(0.97);
+}
+
+/* ===== 添加/保存按钮（主要动作）===== */
+#btn-add {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+
+#btn-add:hover {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* ===== 取消编辑按钮 ===== */
+#btn-cancel {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+
+#btn-cancel:hover {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  border-color: #b5b5b8;
+}
+
+/* ===== 添加/取消按钮行 ===== */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  align-items: center;
+}
+
+/* ===== 错误提示 ===== */
+#error-message {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--color-danger);
+  min-height: 18px;
+}
+
+/* ===== 课程列表 ===== */
+#course-list {
+  list-style: none;
+}
+
+/* ===== 空状态提示 ===== */
+#empty-tip {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 每条课程列表项 ===== */
 #course-list li {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
   font-size: 15px;
+  gap: 8px;
+  color: var(--color-text-primary);
 }
 
-/* 列表中每条课程右侧的按钮组 */
+#course-list li:last-child {
+  border-bottom: none;
+}
+
+/* ===== 课程项右侧按钮组 ===== */
 .btn-group {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
 }
 
-/* 列表按钮通用 */
+/* ===== 课程列表按钮通用 ===== */
 #course-list li button {
-  margin-top: 0;
-  padding: 4px 12px;
-  font-size: 13px;
-  color: #fff;
-  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-/* 列表中的编辑按钮 */
-#course-list li .btn-edit {
-  background-color: #4a90d9;
+#course-list li button:active {
+  transform: scale(0.95);
 }
 
-/* 列表中的删除按钮 */
-#course-list li .btn-delete {
-  background-color: #e55;
+/* ===== 编辑按钮 ===== */
+.btn-edit {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
 }
 
-/* 取消编辑按钮 */
-#btn-cancel {
-  background-color: #999;
-  color: #fff;
-  margin-left: 10px;
+.btn-edit:hover {
+  background-color: #e5e5ea;
+  border-color: #b5b5b8;
 }
 
-#btn-cancel:hover {
-  background-color: #777;
+/* ===== 删除按钮 ===== */
+.btn-delete {
+  background-color: transparent;
+  color: var(--color-danger);
+  border-color: transparent;
 }
 
-/* 目标计算区域的提示文字 */
+.btn-delete:hover {
+  background-color: rgba(215, 0, 21, 0.07);
+  border-color: rgba(215, 0, 21, 0.2);
+}
+
+/* ===== 目标成绩区域 ===== */
 #target-no-year {
-  color: #999;
   font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
-/* 目标计算结果 */
+/* ===== 目标成绩计算结果 ===== */
 #target-result {
-  margin-top: 10px;
+  margin-top: 12px;
   font-size: 14px;
-  min-height: 20px;
-  font-weight: bold;
+  font-weight: 600;
+  min-height: 18px;
+  margin-bottom: 0;
 }
 
 #target-result.success {
-  color: #2a7a2a;
+  color: var(--color-success-text);
 }
 
 #target-result.error {
-  color: #c00;
+  color: var(--color-danger);
 }
 
-/* 导出课程按钮 */
+/* ===== 操作区域 ===== */
+#section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
 #btn-export {
-  background-color: #4a90d9;
-  color: #fff;
-  margin-right: 8px;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
 }
 
 #btn-export:hover {
-  background-color: #357abd;
+  background-color: #e5e5ea;
+  border-color: #b5b5b8;
 }
 
-/* 导入课程按钮 */
 #btn-import-trigger {
-  background-color: #666;
-  color: #fff;
-  margin-right: 8px;
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
 }
 
 #btn-import-trigger:hover {
-  background-color: #444;
+  background-color: #e5e5ea;
+  border-color: #b5b5b8;
 }
 
-/* 导入操作的结果提示 */
+#btn-clear {
+  background-color: var(--color-danger);
+  color: #ffffff;
+  border-color: var(--color-danger);
+  margin-left: auto;
+}
+
+#btn-clear:hover {
+  background-color: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+
+/* ===== 导入结果提示 ===== */
 #import-message {
-  margin-top: 10px;
-  font-size: 14px;
-  min-height: 20px;
+  flex-basis: 100%;
+  font-size: 13px;
+  min-height: 18px;
 }
 
 #import-message.success {
-  color: #2a7a2a;
+  color: var(--color-success-text);
 }
 
 #import-message.error {
-  color: #c00;
+  color: var(--color-danger);
 }
 
-/* 结果区域的数据行 */
-section p {
+/* ===== 分段控制（年级选择）===== */
+.segmented-control {
+  display: flex;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.seg-btn {
+  flex: 1;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background-color: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.seg-btn:hover:not(.seg-btn--active) {
+  color: var(--color-text-primary);
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.seg-btn:active {
+  transform: none;
+}
+
+.seg-btn--active {
+  background-color: var(--color-card);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* ===== 课程列表结构化样式 ===== */
+.course-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.course-name {
   font-size: 15px;
-  margin-bottom: 8px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-section p:last-child {
-  margin-bottom: 0;
+.course-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.course-code {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  line-height: 1.4;
+}
+
+.course-credit,
+.course-score,
+.course-taught {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.course-credit::after {
+  content: '·';
+  margin-left: 6px;
+  color: var(--color-border);
+}
+
+/* ===== 目标成绩学分统计栏 ===== */
+.credit-stats {
+  display: flex;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.credit-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.credit-stat + .credit-stat {
+  border-left: 1px solid var(--color-border);
+}
+
+.credit-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-bottom: 3px;
+}
+
+.credit-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 操作区域按钮分组 ===== */
+.action-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ===== 移动端适配 (≤480px) ===== */
+@media (max-width: 480px) {
+
+  body {
+    padding: 0 12px 40px;
+  }
+
+  header {
+    padding: 32px 4px 20px;
+  }
+
+  header h1 {
+    font-size: 20px;
+  }
+
+  section {
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  /* Stats Bar：前两项各占一半，GPA 独占整行，视觉权重更突出 */
+  #stats-bar {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  #stats-bar .stat-item:nth-child(-n+2) {
+    flex: 0 0 50%;
+  }
+
+  #stats-bar .stat-item:last-child {
+    flex: 0 0 100%;
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    padding: 14px 8px;
+  }
+
+  .stat-item {
+    padding: 14px 8px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .stat-value--gpa {
+    font-size: 22px;
+  }
+
+  /* 输入框：font-size ≥16px 防 iOS 自动缩放；min-height 适合触控 */
+  input[type="text"] {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* 所有按钮触控目标高度 ≥44px */
+  button {
+    min-height: 44px;
+  }
+
+  /* 分段控制按钮在容器内，无需独立 44px 高度 */
+  .seg-btn {
+    min-height: 0;
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+
+  /* 添加/取消按钮：窄屏垂直排列，各占全宽 */
+  .btn-row {
+    flex-direction: column;
+  }
+
+  .btn-row button {
+    width: 100%;
+  }
+
+  /* 课程列表操作按钮：适合触控的内边距 */
+  #course-list li button {
+    padding: 8px 12px;
+  }
+
+  /* 目标学分统计栏：收窄内边距和字号 */
+  .credit-stat {
+    padding: 10px 4px;
+  }
+
+  .credit-value {
+    font-size: 15px;
+  }
+
+  /* 操作区域：间距略收 */
+  #section-actions {
+    gap: 6px;
+  }
 }

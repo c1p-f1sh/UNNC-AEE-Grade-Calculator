@@ -1,5 +1,6 @@
 // 课程列表，运行时保存在内存中，同时持久化到 localStorage
 var courses = [];
+var selectedYear = '';
 
 var STORAGE_KEY = 'grade_calculator_courses';
 
@@ -26,7 +27,6 @@ var inputCredit    = document.getElementById('input-credit');
 var inputScore     = document.getElementById('input-score');
 var btnAdd         = document.getElementById('btn-add');
 var btnCancel      = document.getElementById('btn-cancel');
-var selectYear     = document.getElementById('select-year');
 var selectModule   = document.getElementById('select-module');
 var labelModule    = document.getElementById('label-module');
 var moduleSemester = document.getElementById('module-semester');
@@ -64,7 +64,7 @@ function getUsedTemplateCodes() {
 
 // 根据当前年级和已添加课程重建课程下拉菜单
 function refreshModuleDropdown() {
-  var yearKey = selectYear.value;
+  var yearKey = selectedYear;
 
   // 无年级时隐藏模块下拉并重置
   if (!yearKey || !window.AEE_COURSES[yearKey]) {
@@ -119,17 +119,31 @@ function refreshModuleDropdown() {
   selectModule.style.display = 'block';
 }
 
-// 年级下拉变化：重建课程下拉，清空已自动填入的字段
-selectYear.addEventListener('change', function () {
+// 年级选择更新：同步按钮状态，清空已填字段，刷新下游区域
+function onYearChange(yearKey) {
+  selectedYear = yearKey;
+  var segBtns = document.querySelectorAll('.seg-btn');
+  for (var si = 0; si < segBtns.length; si++) {
+    segBtns[si].classList.toggle('seg-btn--active', segBtns[si].getAttribute('data-year') === yearKey);
+  }
   inputName.value = '';
   inputCredit.value = '';
   refreshModuleDropdown();
   updateTargetSection();
-});
+}
+
+// 分段年级按钮：点击选中，再次点击取消选中
+var yearBtns = document.querySelectorAll('.seg-btn');
+for (var bi = 0; bi < yearBtns.length; bi++) {
+  yearBtns[bi].addEventListener('click', function () {
+    var clicked = this.getAttribute('data-year');
+    onYearChange(selectedYear === clicked ? '' : clicked);
+  });
+}
 
 // 课程下拉变化：自动填入名称和学分，显示学期，聚焦成绩框
 selectModule.addEventListener('change', function () {
-  var yearKey = selectYear.value;
+  var yearKey = selectedYear;
   var idx = this.value;
 
   if (!yearKey || idx === '') {
@@ -148,7 +162,7 @@ selectModule.addEventListener('change', function () {
 
 // 更新目标成绩计算区域
 function updateTargetSection() {
-  var yearKey = selectYear.value;
+  var yearKey = selectedYear;
 
   if (!yearKey || !window.AEE_COURSES[yearKey]) {
     targetNoYear.style.display = 'block';
@@ -391,6 +405,19 @@ function updateResults() {
   }
 }
 
+// 根据模板课程代码查找授课学期（纯展示用）
+function getModuleSemester(templateCode) {
+  if (!templateCode || !window.AEE_COURSES) return '';
+  var years = Object.keys(window.AEE_COURSES);
+  for (var y = 0; y < years.length; y++) {
+    var mods = window.AEE_COURSES[years[y]].modules;
+    for (var m = 0; m < mods.length; m++) {
+      if (mods[m].code === templateCode) return mods[m].taught;
+    }
+  }
+  return '';
+}
+
 // 将课程数组渲染到页面列表
 function renderList() {
   // 清空当前列表内容
@@ -411,7 +438,45 @@ function renderList() {
     var course = courses[i];
 
     var li = document.createElement('li');
-    li.textContent = course.name + '　学分：' + course.credit + '　成绩：' + course.score;
+
+    var infoDiv = document.createElement('div');
+    infoDiv.className = 'course-info';
+
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'course-name';
+    nameSpan.textContent = course.name;
+    infoDiv.appendChild(nameSpan);
+
+    var metaDiv = document.createElement('div');
+    metaDiv.className = 'course-meta';
+
+    if (course.templateCode) {
+      var codeSpan = document.createElement('span');
+      codeSpan.className = 'course-code';
+      codeSpan.textContent = course.templateCode;
+      metaDiv.appendChild(codeSpan);
+    }
+
+    var creditSpan = document.createElement('span');
+    creditSpan.className = 'course-credit';
+    creditSpan.textContent = course.credit + ' 学分';
+    metaDiv.appendChild(creditSpan);
+
+    var scoreSpan = document.createElement('span');
+    scoreSpan.className = 'course-score';
+    scoreSpan.textContent = course.score + ' 分';
+    metaDiv.appendChild(scoreSpan);
+
+    var semester = getModuleSemester(course.templateCode);
+    if (semester) {
+      var taughtSpan = document.createElement('span');
+      taughtSpan.className = 'course-taught';
+      taughtSpan.textContent = semester;
+      metaDiv.appendChild(taughtSpan);
+    }
+
+    infoDiv.appendChild(metaDiv);
+    li.appendChild(infoDiv);
 
     var btnGroup = document.createElement('span');
     btnGroup.className = 'btn-group';
@@ -482,10 +547,9 @@ btnAdd.addEventListener('click', function () {
       score:  score
     };
     // 若来自年级模板，记录课程代码用于防止重复添加
-    var selectedYearKey   = selectYear.value;
     var selectedModuleIdx = selectModule.value;
-    if (selectedYearKey && selectedModuleIdx !== '' && window.AEE_COURSES[selectedYearKey]) {
-      course.templateCode = window.AEE_COURSES[selectedYearKey].modules[parseInt(selectedModuleIdx)].code;
+    if (selectedYear && selectedModuleIdx !== '' && window.AEE_COURSES[selectedYear]) {
+      course.templateCode = window.AEE_COURSES[selectedYear].modules[parseInt(selectedModuleIdx)].code;
     }
     courses.push(course);
   }
