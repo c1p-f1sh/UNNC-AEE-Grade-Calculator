@@ -51,33 +51,79 @@ var errorMessage   = document.getElementById('error-message');
 // 当前正在编辑的课程 id；null 表示处于添加模式
 var editingId = null;
 
-// 年级下拉变化：填充课程列表，清空已自动填入的字段
-selectYear.addEventListener('change', function () {
-  var yearKey = this.value;
+// 返回已添加课程中所有模板课程代码的集合
+function getUsedTemplateCodes() {
+  var used = {};
+  for (var i = 0; i < courses.length; i++) {
+    if (courses[i].templateCode) {
+      used[courses[i].templateCode] = true;
+    }
+  }
+  return used;
+}
 
-  selectModule.innerHTML = '<option value="">-- 选择课程 --</option>';
-  selectModule.style.display = 'none';
-  labelModule.style.display = 'none';
-  moduleSemester.style.display = 'none';
-  moduleSemester.textContent = '';
-  inputName.value = '';
-  inputCredit.value = '';
+// 根据当前年级和已添加课程重建课程下拉菜单
+function refreshModuleDropdown() {
+  var yearKey = selectYear.value;
 
+  // 无年级时隐藏模块下拉并重置
   if (!yearKey || !window.AEE_COURSES[yearKey]) {
-    updateTargetSection();
+    selectModule.innerHTML = '<option value="">-- 选择课程 --</option>';
+    selectModule.style.display = 'none';
+    selectModule.disabled = false;
+    labelModule.style.display = 'none';
+    moduleSemester.style.display = 'none';
+    moduleSemester.textContent = '';
     return;
   }
 
+  var used    = getUsedTemplateCodes();
   var modules = window.AEE_COURSES[yearKey].modules;
+
+  selectModule.innerHTML = '';
+  var availableCount = 0;
+
+  var defaultOpt = document.createElement('option');
+  defaultOpt.value = '';
+  defaultOpt.textContent = '-- 选择课程 --';
+  selectModule.appendChild(defaultOpt);
+
   for (var i = 0; i < modules.length; i++) {
-    var opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = modules[i].code + '  ' + modules[i].title;
-    selectModule.appendChild(opt);
+    if (!used[modules[i].code]) {
+      var opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = modules[i].code + '  ' + modules[i].title;
+      selectModule.appendChild(opt);
+      availableCount++;
+    }
   }
+
+  if (availableCount === 0) {
+    selectModule.innerHTML = '';
+    var fullOpt = document.createElement('option');
+    fullOpt.value = '';
+    fullOpt.textContent = '该年级课程已全部添加';
+    fullOpt.disabled = true;
+    selectModule.appendChild(fullOpt);
+    selectModule.disabled = true;
+  } else {
+    selectModule.disabled = false;
+  }
+
+  // 重置已选状态和学期信息
+  selectModule.value = '';
+  moduleSemester.style.display = 'none';
+  moduleSemester.textContent = '';
 
   labelModule.style.display = 'block';
   selectModule.style.display = 'block';
+}
+
+// 年级下拉变化：重建课程下拉，清空已自动填入的字段
+selectYear.addEventListener('change', function () {
+  inputName.value = '';
+  inputCredit.value = '';
+  refreshModuleDropdown();
   updateTargetSection();
 });
 
@@ -179,7 +225,11 @@ function showImportMessage(msg, isSuccess) {
 // 将课程列表导出为 JSON 文件（不含内部 id 字段）
 function exportCourses() {
   var exportData = courses.map(function (c) {
-    return { name: c.name, credit: parseFloat(c.credit), score: parseFloat(c.score) };
+    var item = { name: c.name, credit: parseFloat(c.credit), score: parseFloat(c.score) };
+    if (c.templateCode) {
+      item.templateCode = c.templateCode;
+    }
+    return item;
   });
   var blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
   var url = URL.createObjectURL(blob);
@@ -225,12 +275,16 @@ function importCourses(file) {
       }
       cancelEdit();
       courses = data.map(function (item, index) {
-        return {
+        var course = {
           id:     Date.now() + index,
           name:   item.name.trim(),
           credit: String(item.credit),
           score:  String(item.score)
         };
+        if (typeof item.templateCode === 'string' && item.templateCode) {
+          course.templateCode = item.templateCode;
+        }
+        return course;
       });
       saveToStorage();
       renderList();
@@ -346,6 +400,7 @@ function renderList() {
     emptyTip.style.display = 'block';
     updateResults();
     updateTargetSection();
+    refreshModuleDropdown();
     return;
   }
 
@@ -388,6 +443,7 @@ function renderList() {
 
   updateResults();
   updateTargetSection();
+  refreshModuleDropdown();
 }
 
 // 点击"添加课程"按钮
@@ -425,6 +481,12 @@ btnAdd.addEventListener('click', function () {
       credit: credit,
       score:  score
     };
+    // 若来自年级模板，记录课程代码用于防止重复添加
+    var selectedYearKey   = selectYear.value;
+    var selectedModuleIdx = selectModule.value;
+    if (selectedYearKey && selectedModuleIdx !== '' && window.AEE_COURSES[selectedYearKey]) {
+      course.templateCode = window.AEE_COURSES[selectedYearKey].modules[parseInt(selectedModuleIdx)].code;
+    }
     courses.push(course);
   }
 
